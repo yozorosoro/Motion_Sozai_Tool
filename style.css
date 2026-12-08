@@ -170,11 +170,25 @@ sp-button{white-space:nowrap;flex-shrink:0;}
 #sidebar .folderbar sp-button{width:100%;margin:0;min-width:0;}
 .sidebar-actions sp-button,#filters .folderrow{min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 #filters .folderrow{flex-shrink:0;}
-#cards .card{flex:1 1 150px;min-width:0;max-width:calc(50% - 8px);}
-#cards.large .card{flex-basis:100%;max-width:100%;}
-#cards.small .card{flex-basis:110px;max-width:calc(33.33% - 8px);}
+
+
+
 #assetpane .subbar #count{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 #assetpane .subbar sp-button{font-size:10px;}
 .preview-controls sp-button{min-width:25px;max-width:25px;}
-@media (max-width:520px){#cards .card,#cards.small .card{flex-basis:100%;max-width:100%;}#assetpane .subbar #count{flex-basis:100%;}#assetpane .subbar{gap:2px;}#assetpane .subbar sp-button{margin-right:2px;} }
-@media (max-width:360px){body{padding:3px;}#sidebar{padding:2px;}#assetpane{padding:0 2px;}#cards .card{margin:2px;} .sidebar-actions sp-button{font-size:9px;} #assetpane .subbar sp-button{font-size:9px;} }
+
+
+
+/* Fixed card rows: UXP flex-wrap must never compress the cross-axis. */
+#cards{display:block;flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;}
+#cards .asset-row{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:flex-start;width:100%;height:176px;min-height:176px;max-height:176px;flex-shrink:0;}
+#cards .card,#cards.large .card,#cards.small .card{display:block;flex:none;flex-shrink:0;flex-grow:0;min-width:0;max-width:none;height:168px;min-height:168px;max-height:168px;overflow:hidden;margin:4px;}
+#cards .thumb{height:124px;min-height:124px;max-height:124px;flex:none;position:relative;overflow:hidden;}
+#cards .name{height:16px;min-height:16px;max-height:16px;line-height:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#cards .meta{height:13px;min-height:13px;max-height:13px;line-height:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#cards.large .asset-row{height:252px;min-height:252px;max-height:252px;}
+#cards.large .card{height:244px;min-height:244px;max-height:244px;}
+#cards.large .thumb{height:200px;min-height:200px;max-height:200px;}
+#cards.small .asset-row{height:127px;min-height:127px;max-height:127px;}
+#cards.small .card{height:119px;min-height:119px;max-height:119px;}
+#cards.small .thumb{height:75px;min-height:75px;max-height:75px;}
