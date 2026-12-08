@@ -2,8 +2,9 @@
 function setup($){
  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu($);});document.addEventListener('mousedown',e=>{let t=e.target;while(t){if(t===$('contextmenu'))return;t=t.parentNode;}closeMenu($);});
  const side=$('sidebar'),split=$('splitter');let dragging=false,start=0,initial=180;
- function width(v){v=Math.max(56,Math.min(340,Math.round(v)));side.style.width=v+'px';side.style.flexBasis=v+'px';$('splitwidth').value=v;return v;}
+ function width(v){v=Math.max(112,Math.min(340,Math.round(v),Math.max(112,Math.floor($('workspace').getBoundingClientRect().width*.46))));side.style.width=v+'px';side.style.flexBasis=v+'px';$('splitwidth').value=v;return v;}
  try{width(Number(localStorage.getItem('ms-sidebar-width'))||180);}catch(e){width(180);}
+ function resize(){width(Number($('splitwidth').value)||180);}try{window.addEventListener('resize',resize);}catch(e){}
  function store(v){try{localStorage.setItem('ms-sidebar-width',String(v));}catch(e){}}
  split.addEventListener('mousedown',e=>{dragging=true;start=e.clientX;initial=side.getBoundingClientRect().width;e.preventDefault();});
  document.addEventListener('mousemove',e=>{if(dragging)width(initial+e.clientX-start);});
