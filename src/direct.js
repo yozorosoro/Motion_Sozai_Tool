@@ -41,8 +41,10 @@ async function scan(seq, kind, source) {
   }
   return result;
 }
+function timingWindow(pos,end,frame,mixed){if(!mixed)return {start:pos,end};if(!Number.isSafeInteger(frame)||frame<=0)throw Error('挿入先のフレーム時間が不正です');const limit=end+frame;if(!Number.isSafeInteger(limit))throw Error('挿入時間が不正です');return {start:Math.max(0,pos-frame),end:limit};}
+function matchesTiming(actual,expected,frame,mixed){return mixed?Math.abs(actual-expected)<frame:actual===expected;}
 async function insert(project, destination, source, position, log) {
-  if (String(await destination.getTimebase()) !== String(await source.getTimebase())) throw Error('フレームレートが異なるため直接挿入を中止しました。ネスト挿入を使用してください');
+  const destBase=String(await destination.getTimebase()),sourceBase=String(await source.getTimebase());const mixed=destBase!==sourceBase,frame=Number(destBase);if(mixed)log('異なるFPS: タイムスタンプを保持して挿入（最大1フレーム未満の丸めを許容）');
   const v = await scan(source,'V',true), a = await scan(source,'A',true);
   const all = v.concat(a).flatMap(t=>t.items);
   if (!all.length) throw Error('素材シーケンスにクリップがありません');
@@ -50,7 +52,8 @@ async function insert(project, destination, source, position, log) {
   const end = pos + Math.max(...all.map(x=>x.end));
   if (!Number.isSafeInteger(pos) || pos < 0 || !Number.isSafeInteger(end) || all.some(x=>x.start<0)) throw Error('挿入時間が不正です');
   const dv = await scan(destination,'V',false), da = await scan(destination,'A',false);
-  const videoPlan = planTracks(v,dv,pos,end,'映像'), audioPlan = planTracks(a,da,pos,end,'音声');
+  const window=timingWindow(pos,end,frame,mixed);
+  const videoPlan = planTracks(v,dv,window.start,window.end,'映像'), audioPlan = planTracks(a,da,window.start,window.end,'音声');
   const vo = videoPlan.offset, ao = audioPlan.offset;
   const editor = p.SequenceEditor.getEditor(destination);
   const delta = p.TickTime.createWithTicks(String(pos));
@@ -68,8 +71,8 @@ async function insert(project, destination, source, position, log) {
   const av = await scan(destination,'V',false), aa = await scan(destination,'A',false);
   for (const [src,dst,off] of [[v,av,vo],[a,aa,ao]]) for (const t of src) for (const x of t.items) {
     const d=dst[t.index+off];
-    if (!d || !d.items.some(y=>y.start===x.start+pos && y.end===x.end+pos)) throw Error('挿入後の位置確認に失敗しました。タイムラインを確認し、必要ならCtrl+Zしてください');
+    if (!d || !d.items.some(y=>matchesTiming(y.start,x.start+pos,frame,mixed) && matchesTiming(y.end,x.end+pos,frame,mixed))) throw Error('挿入後の位置確認に失敗しました。タイムラインを確認し、必要ならCtrl+Zしてください');
   }
   log('直接挿入完了: '+all.length+'クリップ（位置・尺確認済み）');
 }
-module.exports={insert,planTracks};
+module.exports={insert,planTracks,timingWindow,matchesTiming};
