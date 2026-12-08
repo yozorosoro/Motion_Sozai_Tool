@@ -238,3 +238,11 @@ sp-button{white-space:nowrap;flex-shrink:0;}
 #contextmenu{background-color:#292b2e;border:1px solid #62666e;padding:4px;z-index:3000;}
 #contextmenu .menuentry{height:28px;min-height:28px;padding:6px 8px;color:#f1f1f1;background-color:#292b2e;}
 #contextmenu .menuentry:hover{background-color:#41454b;}
+
+/* Folder fills are applied inline; selection and drop indicators preserve fill. */
+#filters .colored-folder{border:2px solid transparent;border-radius:3px;margin:2px 0;}
+#filters .colored-folder.active{border:2px solid #e5e8ec;}
+#filters .colored-folder:hover{border-color:#a6aab0;}
+#filters .colored-folder.drop-asset{border-color:#55b8ff;}
+#filters .colored-folder .folder-arrow{flex:0 0 12px;width:12px;margin-right:3px;}
+#filters .colored-folder .folder-label{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
