@@ -1,0 +1,26 @@
+// Workspace widgets, independent of Premiere APIs.
+function setup($){
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu($);});document.addEventListener('mousedown',e=>{let t=e.target;while(t){if(t===$('contextmenu'))return;t=t.parentNode;}closeMenu($);});
+ const side=$('sidebar'),split=$('splitter');let dragging=false,start=0,initial=180;
+ function width(v){v=Math.max(56,Math.min(340,Math.round(v)));side.style.width=v+'px';side.style.flexBasis=v+'px';$('splitwidth').value=v;return v;}
+ try{width(Number(localStorage.getItem('ms-sidebar-width'))||180);}catch(e){width(180);}
+ function store(v){try{localStorage.setItem('ms-sidebar-width',String(v));}catch(e){}}
+ split.addEventListener('mousedown',e=>{dragging=true;start=e.clientX;initial=side.getBoundingClientRect().width;e.preventDefault();});
+ document.addEventListener('mousemove',e=>{if(dragging)width(initial+e.clientX-start);});
+ document.addEventListener('mouseup',()=>{if(dragging){dragging=false;store(side.getBoundingClientRect().width);}});
+ $('splitwidth').addEventListener('input',()=>store(width(Number($('splitwidth').value))));
+ $('splitwidth').addEventListener('change',()=>store(width(Number($('splitwidth').value))));
+}
+function progress($,label,done,total){const known=Number.isFinite(total)&&total>0;const pct=known?Math.min(100,Math.max(0,Math.floor(done/total*100))):null;$('progress').className='';$('progresslabel').textContent=label;$('progressvalue').textContent=known?pct+'% ('+done+'/'+total+')':'処理中';$('progressfill').style.width=known?pct+'%':'0%';}
+function closeMenu($){$('contextmenu').className='hidden';$('contextmenu').innerHTML='';}
+function menu($,entries,node,button,event){const m=$('contextmenu');m.innerHTML='';for(const [label,fn] of entries){const row=document.createElement('div');row.className='menuentry'+(label==='削除'?' danger':'');row.textContent=label;row.addEventListener('click',e=>{e.stopPropagation();closeMenu($);fn();});m.appendChild(row);}m.className='';const r=node.getBoundingClientRect();const w=180,h=entries.length*25+12;const viewport=document.documentElement.getBoundingClientRect();m.style.left=Math.max(0,Math.min(event&&event.clientX!=null?event.clientX:r.left,viewport.width-w-5))+'px';m.style.top=Math.max(0,Math.min(event&&event.clientY!=null?event.clientY:r.bottom,viewport.height-h-5))+'px';}
+function dropTarget(node,fallback,drop){node.addEventListener('dragover',e=>{e.preventDefault();node.style.backgroundColor='#365e70';});node.addEventListener('dragleave',()=>{node.style.backgroundColor='';});node.addEventListener('drop',e=>{e.preventDefault();node.style.backgroundColor='';let key='';try{key=e.dataTransfer.getData('text/plain');}catch(_){}const keys=fallback()||(key?[key]:[]);if(keys.length)drop(keys);});}
+function tree(categories){const roots=[];for(const raw of categories){const parts=String(raw).split(/\s*\/\s*/).filter(Boolean);let list=roots;for(let i=0;i<parts.length;i++){let n=list.find(x=>x.label===parts[i]);if(!n){n={label:parts[i],path:parts.slice(0,i+1).join(' / '),children:[]};list.push(n);}list=n.children;}}return roots;}
+function inFolder(value,category){const norm=s=>String(s||'未分類').split(/\s*\/\s*/).filter(Boolean).join(' / ');return !category||norm(value)===norm(category)||norm(value).startsWith(norm(category)+' / ');}
+// Move a folder among siblings; preserve entire subtrees and implicit parents.
+function reorderFolders(categories,path,delta){
+ const roots=tree(categories);let changed=false;
+ function visit(nodes){const i=nodes.findIndex(n=>n.path===path);if(i>=0){const j=i+delta;if(j>=0&&j<nodes.length){const tmp=nodes[i];nodes[i]=nodes[j];nodes[j]=tmp;changed=true;}return;}for(const n of nodes)visit(n.children);}
+ visit(roots);if(!changed)return null;const result=[];function flatten(nodes){for(const n of nodes){result.push(n.path);flatten(n.children);}}flatten(roots);return result;
+}
+module.exports={reorderFolders,setup,progress,menu,closeMenu,tree,inFolder,dropTarget};

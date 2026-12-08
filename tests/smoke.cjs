@@ -1,0 +1,10 @@
+const assert=require('assert');const Module=require('module');const orig=Module._load;Module._load=function(name,...args){if(name==='premierepro')return {};return orig.call(this,name,...args);};
+const w=require('../src/workspace.js');const d=require('../src/direct.js');
+assert.deepStrictEqual(w.tree(['演出 / テロップ','演出 / SE','空']).map(x=>[x.path,x.children.length]),[['演出',2],['空',0]]);
+assert(w.inFolder('演出/テロップ','演出'));assert(!w.inFolder('演出2','演出'));assert(w.inFolder(null,'未分類'));
+const t=(index,items=[],uncertain=false)=>({index,items,locked:uncertain,uncertain});
+assert.strictEqual(d.planTracks([t(0)],[t(0,[{start:0,end:20}]),t(1),t(2)],5,10,'V'),1);
+assert.strictEqual(d.planTracks([t(0)],[t(0,[],true),t(1)],5,10,'V'),1);
+assert.throws(()=>d.planTracks([t(0)],[t(0,[],true)],5,10,'V'));
+const fields={};const $=k=>fields[k]||(fields[k]={style:{}});w.progress($,'test',2,5);assert.equal($('progressvalue').textContent,'40% (2/5)');w.progress($,'host');assert.equal($('progressvalue').textContent,'処理中');
+console.log('workspace tree, parent scope, conservative track planning, progress: OK');

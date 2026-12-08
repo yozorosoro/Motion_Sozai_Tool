@@ -1,0 +1,50 @@
+{
+  "manifestVersion": 5,
+  "id": "com.yosora.motionsozai",
+  "name": "Motion Sozai Tool",
+  "version": "0.7.6",
+  "main": "index.html",
+  "host": {
+    "app": "premierepro",
+    "minVersion": "26.2.0"
+  },
+  "entrypoints": [
+    {
+      "type": "panel",
+      "id": "motionSozai",
+      "label": {
+        "default": "Motion Sozai Tool"
+      },
+      "minimumSize": {
+        "width": 280,
+        "height": 350
+      },
+      "preferredDockedSize": {
+        "width": 360,
+        "height": 650
+      },
+      "preferredFloatingSize": {
+        "width": 540,
+        "height": 700
+      }
+    }
+  ],
+  "requiredPermissions": {
+    "localFileSystem": "fullAccess",
+    "network": {
+      "domains": [
+        "https://raw.githubusercontent.com",
+        "https://api.github.com",
+        "https://github.com"
+      ]
+    },
+    "launchProcess": {
+      "schemes": [
+        "https"
+      ],
+      "extensions": [
+        "cmd"
+      ]
+    }
+  }
+}
