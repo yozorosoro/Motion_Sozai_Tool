@@ -1,0 +1,30 @@
+name: Folder Reorder Test
+on:
+  push:
+    branches: [folder-drag-v078]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          node --check src/main.js
+          node --check src/workspace.js
+          node --check src/updater.js
+          node - <<'NODE'
+          const assert=require('node:assert/strict');
+          const {reorderByDrop:r}=require('./src/workspace.js');
+          const c=['A','A / X','B','B / Y','C'];
+          assert.deepEqual(r(c,'C','A',false),['C','A','A / X','B','B / Y']);
+          assert.deepEqual(r(c,'A','B',true),['B','B / Y','A','A / X','C']);
+          assert.equal(r(c,'A / X','B / Y',true),null);
+          assert.equal(r(c,'A','A',false),null);
+          assert.deepEqual(r(['A / X','A / Y'],'A / Y','A / X',false),['A','A / Y','A / X']);
+          NODE
