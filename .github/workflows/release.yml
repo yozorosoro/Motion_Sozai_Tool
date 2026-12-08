@@ -3,7 +3,10 @@ name: Motion Sozai Release
 on:
   workflow_dispatch:
   push:
-    branches: [update-fix-v095]
+    branches: [main, update-fix-v095]
+    paths:
+      - manifest.json
+      - .github/workflows/release.yml
 
 
 permissions:
@@ -16,6 +19,7 @@ concurrency:
 jobs:
   release:
     runs-on: ubuntu-latest
+    if: github.ref != 'refs/heads/main' || github.event_name == 'workflow_dispatch' || github.event_name == 'push'
 
     steps:
       - name: Checkout
@@ -78,6 +82,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then echo 'Release already exists; refusing to overwrite'; exit 1; fi
           gh release create "$TAG" "dist/$PACKAGE" "dist/Motion_Sozai_Tool_v${VERSION}.ccx" "dist/update.json" \
             --target "$GITHUB_SHA" \
             --title "Motion Sozai Tool $VERSION" \
