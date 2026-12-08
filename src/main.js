@@ -15,7 +15,7 @@ function mountPreview(thumb,placeholder,names,folder,x,epoch,first){
 
  const front=node('img','preview-image preview-front'),back=node('img','preview-image preview-back');
  thumb.appendChild(back);thumb.appendChild(front);
- const tag=node('div','preview-tag',entries.length>1?'▶ '+(x.previewFps||6)+' FPS':'STILL');thumb.appendChild(tag);
+ const tag=node('div','preview-tag hidden',entries.length>1?'▶ '+(x.previewFps||6)+' FPS':'STILL');thumb.addEventListener('mouseenter',()=>tag.classList.remove('hidden'));thumb.addEventListener('mouseleave',()=>tag.classList.add('hidden'));thumb.appendChild(tag);
  let shown=front,spare=back,index=0,playing=false,token=0,timer=null,watchdog=null,ready=false,pending=false;
  const fps=[6,15,24,30].includes(Number(x.previewFps))?Number(x.previewFps):6;
  function clear(){if(timer!==null)clearTimeout(timer);if(watchdog!==null)clearTimeout(watchdog);timer=watchdog=null;spare.onload=null;spare.onerror=null;pending=false;}
