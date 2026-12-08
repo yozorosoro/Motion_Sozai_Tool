@@ -246,3 +246,18 @@ sp-button{white-space:nowrap;flex-shrink:0;}
 #filters .colored-folder.drop-asset{border-color:#55b8ff;}
 #filters .colored-folder .folder-arrow{flex:0 0 12px;width:12px;margin-right:3px;}
 #filters .colored-folder .folder-label{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+/* v0.9.4 folder navigation and drag feedback */
+#sidebar .folderbar{margin-bottom:8px;}
+.sidebar-actions .ui-button{margin:0 0 6px 0;height:28px;min-height:28px;max-height:28px;}
+.sidebar-actions{margin-bottom:6px;}
+#filters .folder-arrow{width:13px;min-width:13px;flex:0 0 13px;}
+.folder-toggle{cursor:pointer;}
+.folder-glyph{position:relative;display:block;width:12px;min-width:12px;height:8px;flex:0 0 12px;margin:2px 5px 0 0;border-radius:1px;}
+.folder-glyph-tab{position:absolute;top:-3px;left:0;width:6px;height:4px;border-radius:1px;}
+#cards .folder-card-thumb{display:flex;align-items:center;justify-content:center;background:#1c1d20;}
+.folder-large-glyph{position:relative;width:64px;height:42px;border-radius:4px;margin-top:8px;}
+.folder-large-tab{position:absolute;top:-9px;left:0;width:30px;height:12px;border-radius:3px;}
+.pointer-ghost{position:fixed;z-index:10000;width:118px;opacity:.58;pointer-events:none;background:#30343b;border:1px solid #c1cfe0;border-radius:4px;padding:4px;}
+.pointer-ghost img{width:108px;height:66px;object-fit:contain;pointer-events:none;}
+.pointer-ghost-label{color:#fff;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;}
