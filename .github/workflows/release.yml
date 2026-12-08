@@ -2,9 +2,7 @@ name: Motion Sozai Release
 
 on:
   workflow_dispatch:
-  push:
-    tags:
-      - 'v*'
+
 
 permissions:
   contents: write
@@ -15,11 +13,15 @@ concurrency:
 
 jobs:
   release:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Build Windows updater
+        run: dotnet publish updater/MotionSozaiUpdater.csproj -c Release -r win-x64 --self-contained true -p:EnableWindowsTargeting=true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o updater-out
 
       - name: Build package
         shell: bash
@@ -33,8 +35,9 @@ jobs:
           mkdir -p dist/Motion_Sozai_Tool
 
           cp -r src tests dist/Motion_Sozai_Tool/
-          cp manifest.json index.html style.css README.txt DEVELOPMENT.md UPDATE.md PAKO_LICENSE.txt Update.cmd Update.ps1 dist/Motion_Sozai_Tool/
+          cp manifest.json index.html style.css README.txt DEVELOPMENT.md UPDATE.md PAKO_LICENSE.txt dist/Motion_Sozai_Tool/
 
+          cp updater-out/MotionSozaiUpdater.exe dist/Motion_Sozai_Tool/
           cd dist
           zip -qr "$PACKAGE" Motion_Sozai_Tool
           cd ..
