@@ -43,7 +43,7 @@ async function relocate(folder,files,meta,log,mediaFolder=folder){const current=
 // Shared project is an indexed working copy. Portable packages remain authoritative.
 async function registerShared(root,folder,meta,log){
  const {project,sequence}=await active();const original=project.path;if(!original)throw Error('作業プロジェクトを保存してください');
- const position=await sequence.getPlayerPosition();const path=nativeJoin(root.nativePath,'MotionLibrary.prproj');
+ const position=await sequence.getPlayerPosition();const activeGuid=sequence.guid.toString();const path=nativeJoin(root.nativePath,'MotionLibrary.prproj');
  if(norm(original)===norm(path))throw Error('素材ライブラリを編集中は登録できません');
  const indexName='shared-index.json';let index={};let entry=(await root.getEntries()).find(e=>e.name===indexName);
  const oldIndex=entry?await entry.read():null;if(oldIndex!==null)index=JSON.parse(oldIndex);if(!index||typeof index!=='object'||Array.isArray(index))throw Error('共通インデックス異常');
@@ -69,6 +69,6 @@ async function registerShared(root,folder,meta,log){
   index[meta.key]=record;await (await root.createFile(indexName,{overwrite:true})).write(JSON.stringify(index));
   log('共通プロジェクト登録: '+meta.name);return {file,...record};
  }catch(e){if(opened){try{await opened.close();}catch(err){log('共通プロジェクト終了失敗: '+err);}opened=null;}if(backup&&file)try{await file.write(backup,{format:binary});}catch(err){log('共通プロジェクト復元失敗: '+err);}if(oldIndex!==null)try{await (await root.createFile(indexName,{overwrite:true})).write(oldIndex);}catch(err){log('共通インデックス復元失敗: '+err);}throw e;}
- finally{try{await p.Project.open(original);const restored=await p.Project.getActiveProject();const s=await restored.getSequence(sequence.guid);if(s){await restored.setActiveSequence(s);await s.setPlayerPosition(position);}}catch(e){log('元プロジェクト復帰失敗: '+e);}}
+ finally{try{await p.Project.open(original);const restored=await p.Project.getActiveProject();const s=await restored.getSequence(p.Guid.fromString(activeGuid));if(s){await restored.setActiveSequence(s);await s.setPlayerPosition(position);}}catch(e){log('元プロジェクト復帰失敗: '+e);}}
 }
 module.exports={capture,apply,active,relocate,registerShared};
