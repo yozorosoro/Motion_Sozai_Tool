@@ -2,7 +2,7 @@
   "manifestVersion": 5,
   "id": "com.yosora.motionsozai",
   "name": "Motion Sozai Tool",
-  "version": "0.10.1",
+  "version": "0.10.2",
   "main": "index.html",
   "host": {
     "app": "premierepro",
