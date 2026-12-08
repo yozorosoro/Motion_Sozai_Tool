@@ -1,6 +1,8 @@
 {
   "schema": 1,
-  "version": "0.7.4",
-  "notes": "GitHub更新確認機能の初期基準版。次回の配布ファイル公開後に更新情報を変更します。",
-  "url": "https://github.com/yozorosoro/Motion_Sozai_Tool/releases"
+  "version": "0.7.6",
+  "notes": "Motion Sozai Tool update",
+  "url": "https://github.com/yozorosoro/Motion_Sozai_Tool/releases",
+  "package": "https://github.com/yozorosoro/Motion_Sozai_Tool/releases/download/v0.7.6/Motion_Sozai_Tool_v0.7.6.zip",
+  "sha256": "8a0f0602912f39dd9c09f31768023c2a9b29a75f196c6a078675a3a791d7d38a"
 }
