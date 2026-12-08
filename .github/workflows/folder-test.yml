@@ -1,7 +1,7 @@
 name: Folder Reorder Test
 on:
   push:
-    branches: [folder-drag-v078, folder-pointer-v079, mixed-fps-v080, selection-save-v081, preview-fast-v082, folder-export-v083, trash-v085, folder-fix-v086, reuse-v087, selection-fix-v088, selection-offset-v089, ui-v090, layout-fix-v091]
+    branches: [folder-drag-v078, folder-pointer-v079, mixed-fps-v080, selection-save-v081, preview-fast-v082, folder-export-v083, trash-v085, folder-fix-v086, reuse-v087, selection-fix-v088, selection-offset-v089, ui-v090, layout-fix-v091, theme-v092]
   pull_request:
     branches: [main]
 permissions:
@@ -67,4 +67,5 @@ jobs:
           const audio={...expected,kind:'A',track:2};assert.deepEqual(rp([e1,e2,audio],[{...e1,track:3},{...e2,track:4},{...audio,track:0}],10).offsets,{V:-1,A:-2});
           const fs=require('node:fs'),html=fs.readFileSync('index.html','utf8'),main=fs.readFileSync('src/main.js','utf8');const ids=[...html.matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);assert.equal(new Set(ids).size,ids.length);for(const m of main.matchAll(/\$\('([^']+)'\)/g))assert(ids.includes(m[1]),'missing element '+m[1]);assert(!ids.includes('libexport'));assert(ids.includes('globalmenu'));assert(ids.includes('logpanel'));
           assert.equal(w.cardColumns(140,0),1);assert.equal(w.cardColumns(400,0),2);assert.equal(w.cardColumns(400,2),3);assert.equal(w.cardColumns(600,1),1);
+          const rename=w.renameFolderPlan;const sampleFolders=['A','A / B','Other'];const sampleItems=[{key:'1',category:'A / B'},{key:'2',category:'A',deleted:1},{key:'3',category:'Other'}];const renamed=rename(sampleFolders,sampleItems,{'A':'#aaa','A / B':'#bbb'},'A','New');assert.deepEqual(renamed.folders,['New','New / B','Other']);assert.equal(renamed.items[0].category,'New / B');assert.equal(renamed.items[1].category,'New');assert.equal(renamed.items[2].category,'Other');assert.equal(renamed.colors['New / B'],'#bbb');assert.throws(()=>rename(sampleFolders,sampleItems,{},'A','Other'));assert.throws(()=>rename(sampleFolders,sampleItems,{},'A','bad/name'));assert(!html.includes('<sp-button'));assert(html.includes('class="field-label">フォルダ名'));assert(main.includes("'folder-label'"));
           NODE
