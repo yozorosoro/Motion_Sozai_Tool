@@ -1,0 +1,28 @@
+name: Motion Sozai CCX Recovery
+on:
+  push:
+    branches: [ccx-recovery-installer]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet publish recovery/MotionSozaiRecovery.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o recovery-out
+      - name: Hash
+        shell: pwsh
+        run: |
+          $hash=(Get-FileHash recovery-out/MotionSozaiRecovery.exe -Algorithm SHA256).Hash.ToLower()
+          "$hash  MotionSozaiRecovery.exe" | Set-Content recovery-out/SHA256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MotionSozaiRecovery-v0.10.1
+          path: |
+            recovery-out/MotionSozaiRecovery.exe
+            recovery-out/SHA256.txt
+          if-no-files-found: error
