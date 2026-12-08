@@ -73,6 +73,7 @@ async function insert(project, destination, source, position, log) {
     const d=dst[t.index+off];
     if (!d || !d.items.some(y=>matchesTiming(y.start,x.start+pos,frame,mixed) && matchesTiming(y.end,x.end+pos,frame,mixed))) throw Error('挿入後の位置確認に失敗しました。タイムラインを確認し、必要ならCtrl+Zしてください');
   }
+  for(const t of v)for(const x of t.items){const d=av[t.index+vo];const candidates=d?d.items.filter(y=>matchesTiming(y.start,x.start+pos,frame,mixed)&&matchesTiming(y.end,x.end+pos,frame,mixed)):[];if(candidates.length===1&&String(await candidates[0].item.getName())===String(await x.item.getName()))await require('./motion.js').restore(project,x.item,candidates[0].item,log);}
   log('直接挿入完了: '+all.length+'クリップ（位置・尺確認済み）');
 }
 module.exports={insert,planTracks,timingWindow,matchesTiming};
