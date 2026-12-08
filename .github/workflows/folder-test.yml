@@ -1,7 +1,7 @@
 name: Folder Reorder Test
 on:
   push:
-    branches: [folder-drag-v078, folder-pointer-v079, mixed-fps-v080, selection-save-v081, preview-fast-v082, folder-export-v083, trash-v085, folder-fix-v086, reuse-v087, selection-fix-v088, selection-offset-v089, ui-v090, layout-fix-v091, theme-v092, ui-fix-v093]
+    branches: [folder-drag-v078, folder-pointer-v079, mixed-fps-v080, selection-save-v081, preview-fast-v082, folder-export-v083, trash-v085, folder-fix-v086, reuse-v087, selection-fix-v088, selection-offset-v089, ui-v090, layout-fix-v091, theme-v092, ui-fix-v093, tree-ghost-v094]
   pull_request:
     branches: [main]
 permissions:
@@ -70,4 +70,5 @@ jobs:
           const rename=w.renameFolderPlan;const sampleFolders=['A','A / B','Other'];const sampleItems=[{key:'1',category:'A / B'},{key:'2',category:'A',deleted:1},{key:'3',category:'Other'}];const renamed=rename(sampleFolders,sampleItems,{'A':'#aaa','A / B':'#bbb'},'A','New');assert.deepEqual(renamed.folders,['New','New / B','Other']);assert.equal(renamed.items[0].category,'New / B');assert.equal(renamed.items[1].category,'New');assert.equal(renamed.items[2].category,'Other');assert.equal(renamed.colors['New / B'],'#bbb');assert.throws(()=>rename(sampleFolders,sampleItems,{},'A','Other'));assert.throws(()=>rename(sampleFolders,sampleItems,{},'A','bad/name'));assert(!html.includes('<sp-button'));assert(html.includes('class="field-label">フォルダ名'));assert(main.includes("'folder-label'"));
           const pos=w.menuPosition({left:570,right:600,bottom:42},{width:610,height:500},180,124,null,true);assert.equal(pos.left,420);assert.equal(pos.top,46);assert.equal(w.menuPosition({left:5,right:30,bottom:20},{width:610,height:500},180,124,{type:'click',clientX:0,clientY:0}).top,22);assert(!html.includes('<button'));assert(main.includes("node('div','ui-button"));
           assert.deepEqual(w.folderTheme('#ffffff'),{bg:'#ffffff',fg:'#000000'});assert.equal(w.folderTheme('#000000').fg,'#ffffff');assert.equal(w.folderTheme('#e6bb66').fg,'#000000');assert.equal(w.folderTheme('invalid').bg,'#55585d');for(const col of ['#a9a9a9','#e6bb66','#e47777','#ef9d55','#91c76e','#61bfc8','#679ee8','#b79ae7','#e69dc4','#55585d']){const l=col.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((n,x,i)=>n+x*[.2126,.7152,.0722][i],0);const ratio=w.folderTheme(col).fg==='#000000'?(l+.05)/.05:1.05/(l+.05);assert(ratio>=4.5);}
+          assert.deepEqual(w.childFolders(['A','A / B','A / B / C','D'],'A').map(x=>x.path),['A / B']);assert.deepEqual(w.childFolders(['A','A / B','D'],'').map(x=>x.path),['A','D']);assert.equal(w.childFolders(['A'],'missing').length,0);assert(main.includes('folder-glyph-tab'));assert(main.includes('folder-toggle'));assert(main.includes('folder-card-thumb'));
           NODE
