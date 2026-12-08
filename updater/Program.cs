@@ -30,7 +30,23 @@ internal static class Program {
    try {
     var installed=Manifest(root); if(Read(installed,"id")!=Id) throw new IOException("プラグイン本体のフォルダで起動してください");
     using var http=new HttpClient { Timeout=TimeSpan.FromMinutes(5) };
-    var feed=JsonDocument.Parse(await http.GetStringAsync(Feed+"?t="+DateTime.UtcNow.Ticks)).RootElement;
+    http.DefaultRequestHeaders.UserAgent.ParseAdd("MotionSozaiUpdater/0.9.5");
+    http.DefaultRequestHeaders.CacheControl=new System.Net.Http.Headers.CacheControlHeaderValue{NoCache=true,NoStore=true};
+    const string api="https://api.github.com/repos/yozorosoro/Motion_Sozai_Tool";
+    async Task<JsonElement> Fetch(string address){using var doc=JsonDocument.Parse(await http.GetStringAsync(address+"?t="+DateTime.UtcNow.Ticks));return doc.RootElement.Clone();}
+    var release=await Fetch(api+"/releases/latest");
+    string tag=Read(release,"tag_name");
+    if(!Regex.IsMatch(tag,@"^v\d{1,6}\.\d{1,6}\.\d{1,6}$"))throw new IOException("不正なリリース情報");
+    string expected=tag[1..];
+    JsonElement feed=default;
+    try{feed=await Fetch(Feed);}catch{}
+    if(feed.ValueKind!=JsonValueKind.Object||!feed.TryGetProperty("version",out var fv)||fv.GetString()!=expected){
+     string metadata=Repo+tag+"/update.json";
+     if(release.GetProperty("assets").EnumerateArray().Any(a=>Read(a,"name")=="update.json"&&Read(a,"browser_download_url")==metadata))feed=await Fetch(metadata);
+     else{var contents=await Fetch(api+"/contents/update.json");string address=Read(contents,"download_url");if(!address.StartsWith(Feed,StringComparison.Ordinal))throw new IOException("更新情報URL不正");feed=await Fetch(address);}
+    }
+    if(Read(feed,"version")!=expected)throw new IOException("公開情報が一致しません。再試行してください。");
+    status.Text="更新情報確認: "+expected;
     string version=Read(feed,"version"), hash=Read(feed,"sha256");
     if(feed.GetProperty("schema").GetInt32()!=1 || !Regex.IsMatch(version,@"^\d{1,6}\.\d{1,6}\.\d{1,6}$") || !Regex.IsMatch(hash,@"\A[a-fA-F0-9]{64}\z")) throw new IOException("不正な更新情報");
     if(Version.Parse(version)<=Version.Parse(Read(installed,"version"))) {status.Text="最新版です";return;}
