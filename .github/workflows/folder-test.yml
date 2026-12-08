@@ -1,7 +1,7 @@
 name: Folder Reorder Test
 on:
   push:
-    branches: [folder-drag-v078, folder-pointer-v079, mixed-fps-v080, selection-save-v081, preview-fast-v082, folder-export-v083, trash-v085, folder-fix-v086]
+    branches: [folder-drag-v078, folder-pointer-v079, mixed-fps-v080, selection-save-v081, preview-fast-v082, folder-export-v083, trash-v085, folder-fix-v086, reuse-v087]
   pull_request:
     branches: [main]
 permissions:
@@ -17,6 +17,7 @@ jobs:
       - run: |
           node --check src/direct.js
           node --check src/selection.js
+          node --check src/reuse.js
           node --check src/host.js
           node --check src/trash.js
           node --check src/main.js
@@ -47,4 +48,5 @@ jobs:
           assert(tr.removable('package.msozai',false));assert(!tr.removable('media_0.mp4',false));assert(tr.removable('media_0.mp4',true));assert(!tr.removable('original.mp4',true));assert(!tr.removable('../media_0.mp4',true));
           assert.deepEqual(w.removeFolder(['A','A / B','AB','C'],'A'),['AB','C']);
           const row={getBoundingClientRect:()=>({left:10,right:30,top:20,bottom:40})};assert.equal(w.folderAt([row],20,30),row);assert.equal(w.folderAt([row],0,30),null);
+          const reuse=require('./src/reuse.js');const key=reuse.identity('p',{key:'a',guid:'g'});const rows=[{guid:'x',name:'S'},{guid:'y',name:'S'}];const rec={[key]:{guid:'x',name:'S'}};assert.equal(reuse.lookup(rec,key,rows,'z'),rows[0]);assert.equal(reuse.lookup(rec,key,rows,'x'),null);assert.equal(reuse.lookup(rec,key,rows.slice(1),'z'),null);assert.equal(reuse.importedTarget(rows,new Set(['x']),{guid:'g',sequenceName:'S'}),rows[1]);assert.equal(reuse.importedTarget(rows,new Set(),{guid:'g',sequenceName:'S'}),null);
           NODE
