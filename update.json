@@ -1,10 +1,10 @@
 {
   "schema": 1,
-  "version": "0.9.5",
+  "version": "0.9.6",
   "notes": "Motion Sozai Tool update",
   "url": "https://github.com/yozorosoro/Motion_Sozai_Tool/releases",
-  "package": "https://github.com/yozorosoro/Motion_Sozai_Tool/releases/download/v0.9.5/Motion_Sozai_Tool_v0.9.5.zip",
-  "sha256": "77cc94739047e5ddbb9647da2bca1dbabde703b1026027b42f67c0ec9d1064b8",
-  "ccx": "https://github.com/yozorosoro/Motion_Sozai_Tool/releases/download/v0.9.5/Motion_Sozai_Tool_v0.9.5.ccx",
-  "ccxSha256": "a11039f2ea1df074b0080668e966f9778b3fd1fa09870063c56043d8028e8981"
+  "package": "https://github.com/yozorosoro/Motion_Sozai_Tool/releases/download/v0.9.6/Motion_Sozai_Tool_v0.9.6.zip",
+  "sha256": "3b571177f3efedf5292ae0cefa0cb1ba3be0c12d70e94bb8d7bbbb79b3580346",
+  "ccx": "https://github.com/yozorosoro/Motion_Sozai_Tool/releases/download/v0.9.6/Motion_Sozai_Tool_v0.9.6.ccx",
+  "ccxSha256": "68e6e26d823f4d51427faa7b98b81562ac0500f28f3ee9cfda11ed5b56296e03"
 }
