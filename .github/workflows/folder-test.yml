@@ -1,7 +1,7 @@
 name: Folder Reorder Test
 on:
   push:
-    branches: [folder-drag-v078, folder-pointer-v079, mixed-fps-v080, selection-save-v081, preview-fast-v082, folder-export-v083, trash-v085]
+    branches: [folder-drag-v078, folder-pointer-v079, mixed-fps-v080, selection-save-v081, preview-fast-v082, folder-export-v083, trash-v085, folder-fix-v086]
   pull_request:
     branches: [main]
 permissions:
@@ -45,4 +45,6 @@ jobs:
           const tr=require('./src/trash.js');
           assert.equal(tr.targets([{key:'abc_def',deleted:1},{key:'abc_xyz'},{key:'../bad',deleted:1}],['abc_def','abc_xyz','../bad']).length,1);
           assert(tr.removable('package.msozai',false));assert(!tr.removable('media_0.mp4',false));assert(tr.removable('media_0.mp4',true));assert(!tr.removable('original.mp4',true));assert(!tr.removable('../media_0.mp4',true));
+          assert.deepEqual(w.removeFolder(['A','A / B','AB','C'],'A'),['AB','C']);
+          const row={getBoundingClientRect:()=>({left:10,right:30,top:20,bottom:40})};assert.equal(w.folderAt([row],20,30),row);assert.equal(w.folderAt([row],0,30),null);
           NODE
