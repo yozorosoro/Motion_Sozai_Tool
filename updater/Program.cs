@@ -16,7 +16,7 @@ internal static class Program {
   readonly Button start = new() { Dock = DockStyle.Bottom, Text = "更新を確認", Height = 42 };
   bool busy;
   public UpdateForm() {
-   Text = "Motion Sozai Updater"; Width = 480; Height = 220; StartPosition = FormStartPosition.CenterScreen;
+   Text = "Motion Sozai Updater (UPIA)"; Width = 480; Height = 220; StartPosition = FormStartPosition.CenterScreen;
    Controls.Add(start); Controls.Add(progress); Controls.Add(status);
    start.Click += async (_,_) => await Run();
    FormClosing += (_,e) => { if(busy) e.Cancel = true; };
@@ -24,13 +24,30 @@ internal static class Program {
   static string Read(JsonElement j,string key) => j.GetProperty(key).GetString() ?? throw new IOException("Invalid metadata");
   static JsonElement Manifest(string root) => JsonDocument.Parse(File.ReadAllText(Path.Combine(root,"manifest.json"))).RootElement.Clone();
   static bool PremiereRunning() => Process.GetProcesses().Any(p => p.ProcessName.StartsWith("Adobe Premiere Pro",StringComparison.OrdinalIgnoreCase));
+  static string ResolveRoot(string root) {
+   if(File.Exists(Path.Combine(root,"manifest.json")) && Read(Manifest(root),"id")==Id)return root;
+   var candidates=new List<(string Path,Version Version)>();
+   foreach(string basePath in new[]{Environment.GetFolderPath(Environment.SpecialFolder.CommonProgramFiles),Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData)}) {
+    string external=Path.Combine(basePath,"Adobe","UXP","Plugins","External");
+    if(!Directory.Exists(external))continue;
+    foreach(string path in Directory.GetDirectories(external,Id+"_*"))try{var m=Manifest(path);if(Read(m,"id")==Id&&Version.TryParse(Read(m,"version"),out var v))candidates.Add((path,v));}catch{}
+   }
+   if(candidates.Count==0)throw new IOException("Motion Sozai Toolのインストール先が見つかりません");
+   if(candidates.Count>1)throw new IOException("複数のインストール先があります。更新対象のフォルダ内からEXEを起動してください。");
+   return candidates[0].Path;
+  }
+  static string Installer() {
+   string path=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonProgramFiles),"Adobe","Adobe Desktop Common","RemoteComponents","UPI","UnifiedPluginInstallerAgent","UnifiedPluginInstallerAgent.exe");
+   if(!File.Exists(path))throw new IOException("Adobe公式インストーラーが見つかりません: "+path);
+   return path;
+  }
   async Task Run() {
    busy=true; start.Enabled=false; string? work=null; string? backup=null;
    var changed=new List<string>(); string root=AppContext.BaseDirectory;
    try {
-    var installed=Manifest(root); if(Read(installed,"id")!=Id) throw new IOException("プラグイン本体のフォルダで起動してください");
+    root=ResolveRoot(root); var installed=Manifest(root); if(Read(installed,"id")!=Id) throw new IOException("プラグイン本体のフォルダで起動してください");
     using var http=new HttpClient { Timeout=TimeSpan.FromMinutes(5) };
-    http.DefaultRequestHeaders.UserAgent.ParseAdd("MotionSozaiUpdater/0.9.5");
+    http.DefaultRequestHeaders.UserAgent.ParseAdd("MotionSozaiUpdater/0.9.7");
     http.DefaultRequestHeaders.CacheControl=new System.Net.Http.Headers.CacheControlHeaderValue{NoCache=true,NoStore=true};
     const string api="https://api.github.com/repos/yozorosoro/Motion_Sozai_Tool";
     async Task<JsonElement> Fetch(string address){using var doc=JsonDocument.Parse(await http.GetStringAsync(address+"?t="+DateTime.UtcNow.Ticks));return doc.RootElement.Clone();}
@@ -50,7 +67,7 @@ internal static class Program {
     string version=Read(feed,"version"), hash=Read(feed,"sha256");
     if(feed.GetProperty("schema").GetInt32()!=1 || !Regex.IsMatch(version,@"^\d{1,6}\.\d{1,6}\.\d{1,6}$") || !Regex.IsMatch(hash,@"\A[a-fA-F0-9]{64}\z")) throw new IOException("不正な更新情報");
     if(Version.Parse(version)<=Version.Parse(Read(installed,"version"))) {status.Text="最新版です";return;}
-    bool ccx=File.Exists(Path.Combine(root,"distribution.txt")) && File.ReadAllText(Path.Combine(root,"distribution.txt")).Trim()=="ccx";
+    bool ccx=(File.Exists(Path.Combine(root,"distribution.txt")) && File.ReadAllText(Path.Combine(root,"distribution.txt")).Trim()=="ccx") || Path.GetFileName(Path.GetDirectoryName(root)).Equals("External",StringComparison.OrdinalIgnoreCase);
     string url=Repo+"v"+version+"/Motion_Sozai_Tool_v"+version+(ccx?".ccx":".zip");
     if(ccx){hash=Read(feed,"ccxSha256");if(Read(feed,"ccx")!=url||!Regex.IsMatch(hash,@"\A[a-fA-F0-9]{64}\z"))throw new IOException("不正なCCX更新情報");}
     if(!ccx && Read(feed,"package")!=url) throw new IOException("不正な配布URL");
@@ -67,9 +84,22 @@ internal static class Program {
     using(var stream=File.OpenRead(zip)) if(!Convert.ToHexString(await SHA256.HashDataAsync(stream)).Equals(hash,StringComparison.OrdinalIgnoreCase))throw new IOException("SHA-256 不一致");
     if(ccx){
      using(var archive=ZipFile.OpenRead(zip)) {var entry=archive.GetEntry("manifest.json")??throw new IOException("CCX manifest missing");using var stream=entry.Open();using var doc=JsonDocument.Parse(stream);if(Read(doc.RootElement,"id")!=Id||Read(doc.RootElement,"version")!=version)throw new IOException("CCX manifest invalid");if(archive.GetEntry("MotionSozaiUpdater.exe")==null)throw new IOException("CCX updater missing");}
-     if(MessageBox.Show("Premiere Proを終了してから、Creative Cloudで更新してください。","CCX更新",MessageBoxButtons.OKCancel)!=DialogResult.OK)return;
+     if(MessageBox.Show("Premiere Proを終了してください。Adobe公式インストーラーを管理者権限で起動します。Windowsの確認画面で許可してください。","CCX更新",MessageBoxButtons.OKCancel)!=DialogResult.OK)return;
      if(PremiereRunning())throw new IOException("Premiere Proが起動中です");
-     Process.Start(new ProcessStartInfo(zip){UseShellExecute=true});work=null;status.Text="Creative Cloudのインストール画面で更新を完了してください。";return;
+     status.Text="Adobe公式インストーラーで更新中...";
+     var psi=new ProcessStartInfo(Installer()){UseShellExecute=true,Verb="runas",WorkingDirectory=Path.GetDirectoryName(Installer())!};
+     psi.ArgumentList.Add("/install");psi.ArgumentList.Add(zip);
+     using var process=Process.Start(psi)??throw new IOException("Adobe公式インストーラーを起動できません");
+     await process.WaitForExitAsync();
+     if(process.ExitCode!=0)throw new IOException("Adobeインストーラー終了コード: "+process.ExitCode);
+     bool found=false;
+     foreach(string basePath in new[]{Environment.GetFolderPath(Environment.SpecialFolder.CommonProgramFiles),Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData)}) {
+      string external=Path.Combine(basePath,"Adobe","UXP","Plugins","External");
+      if(!Directory.Exists(external))continue;
+      foreach(string candidate in Directory.GetDirectories(external,Id+"_*"))try{var m=Manifest(candidate);if(Read(m,"id")==Id&&Read(m,"version")==version)found=true;}catch{}
+     }
+     if(!found)throw new IOException("インストーラーは終了しましたが、更新後のmanifestを確認できません。Adobe側の登録状況を確認してください。");
+     progress.Value=100;status.Text="v"+version+" のファイルを確認しました。Premiere Proを起動してください。";return;
     }
     status.Text="更新ファイルを検証中";
     var names=new HashSet<string>(StringComparer.OrdinalIgnoreCase); long expanded=0;

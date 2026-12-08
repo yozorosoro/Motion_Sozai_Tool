@@ -1,0 +1,24 @@
+name: Motion Sozai Updater UPIA
+on:
+  push:
+    branches: [updater-elevation-v097]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet publish updater/MotionSozaiUpdater.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o updater-out
+      - name: Hash
+        shell: pwsh
+        run: Get-FileHash updater-out/MotionSozaiUpdater.exe -Algorithm SHA256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MotionSozaiUpdater-UPIA
+          path: updater-out/MotionSozaiUpdater.exe
+          if-no-files-found: error
