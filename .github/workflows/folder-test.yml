@@ -1,7 +1,7 @@
 name: Folder Reorder Test
 on:
   push:
-    branches: [folder-drag-v078, folder-pointer-v079, mixed-fps-v080]
+    branches: [folder-drag-v078, folder-pointer-v079, mixed-fps-v080, selection-save-v081]
   pull_request:
     branches: [main]
 permissions:
@@ -16,6 +16,8 @@ jobs:
           node-version: '22'
       - run: |
           node --check src/direct.js
+          node --check src/selection.js
+          node --check src/host.js
           node --check src/main.js
           node --check src/workspace.js
           node --check src/updater.js
@@ -34,4 +36,7 @@ jobs:
           assert.equal(d.matchesTiming(109,100,10,true),true);
           assert.equal(d.matchesTiming(110,100,10,true),false);
           assert.equal(d.matchesTiming(101,100,10,false),false);
+          const s=require('./src/selection.js');
+          const a=[{kind:'V',track:2,start:100,end:150,name:'a',inPoint:'0',outPoint:'50'},{kind:'A',track:1,start:120,end:180,name:'b',inPoint:'0',outPoint:'60'}];
+          const n=s.normalize(a);assert.equal(n.start,100);assert.equal(n.duration,80);assert.equal(n.rows[1].start,20);assert.equal(n.rows[0].track,2);assert(s.sameRows(n.rows,[...n.rows].reverse()));assert(!s.sameRows(n.rows,a));assert.throws(()=>s.normalize([]));
           NODE
