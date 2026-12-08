@@ -1,7 +1,7 @@
 name: Folder Reorder Test
 on:
   push:
-    branches: [folder-drag-v078, folder-pointer-v079, mixed-fps-v080, selection-save-v081, preview-fast-v082, folder-export-v083]
+    branches: [folder-drag-v078, folder-pointer-v079, mixed-fps-v080, selection-save-v081, preview-fast-v082, folder-export-v083, trash-v085]
   pull_request:
     branches: [main]
 permissions:
@@ -18,6 +18,7 @@ jobs:
           node --check src/direct.js
           node --check src/selection.js
           node --check src/host.js
+          node --check src/trash.js
           node --check src/main.js
           node --check src/workspace.js
           node --check src/updater.js
@@ -41,4 +42,7 @@ jobs:
           const n=s.normalize(a);assert.equal(n.start,100);assert.equal(n.duration,80);assert.equal(n.rows[1].start,20);assert.equal(n.rows[0].track,2);assert(s.sameRows(n.rows,[...n.rows].reverse()));assert(!s.sameRows(n.rows,a));assert.throws(()=>s.normalize([]));
           const w=require('./src/workspace.js');
           assert(w.inFolder('演出 / SE','演出'));assert(!w.inFolder('演出2','演出'));assert(!w.inFolder('演出','演出 / SE'));
+          const tr=require('./src/trash.js');
+          assert.equal(tr.targets([{key:'abc_def',deleted:1},{key:'abc_xyz'},{key:'../bad',deleted:1}],['abc_def','abc_xyz','../bad']).length,1);
+          assert(tr.removable('package.msozai',false));assert(!tr.removable('media_0.mp4',false));assert(tr.removable('media_0.mp4',true));assert(!tr.removable('original.mp4',true));assert(!tr.removable('../media_0.mp4',true));
           NODE
