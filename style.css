@@ -112,3 +112,7 @@ small,.section-label {letter-spacing:0;}
 .thumb {border-radius:2px;}
 #contextmenu {border-radius:4px;}
 #splitter {width:5px;flex-basis:5px;}
+
+#filters .drop-before {box-shadow: inset 0 3px #55b8ff;}
+#filters .drop-after {box-shadow: inset 0 -3px #55b8ff;}
+#filters .drop-asset {background-color:#365e70;}
