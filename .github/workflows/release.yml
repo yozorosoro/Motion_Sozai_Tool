@@ -43,7 +43,13 @@ jobs:
           cp updater-out/MotionSozaiUpdater.exe dist/Motion_Sozai_Tool/
           cd dist
           zip -qr "$PACKAGE" Motion_Sozai_Tool
-          cd ..
+          cd Motion_Sozai_Tool
+          printf "ccx\n" > distribution.txt
+          zip -qr "../Motion_Sozai_Tool_v${VERSION}.ccx" src manifest.json index.html style.css PAKO_LICENSE.txt MotionSozaiUpdater.exe distribution.txt
+          cd ../..
+          unzip -t "dist/Motion_Sozai_Tool_v${VERSION}.ccx"
+          unzip -p "dist/Motion_Sozai_Tool_v${VERSION}.ccx" manifest.json | jq -e --arg v "$VERSION" '.version == $v and .id == "com.yosora.motionsozai"'
+          unzip -Z1 "dist/Motion_Sozai_Tool_v${VERSION}.ccx" | grep -Fx MotionSozaiUpdater.exe
 
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
           echo "TAG=$TAG" >> "$GITHUB_ENV"
@@ -53,7 +59,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release create "$TAG" "dist/$PACKAGE" \
+          gh release create "$TAG" "dist/$PACKAGE" "dist/Motion_Sozai_Tool_v${VERSION}.ccx" \
             --target "$GITHUB_SHA" \
             --title "Motion Sozai Tool $VERSION" \
             --generate-notes
@@ -61,12 +67,15 @@ jobs:
       - name: Update version feed
         run: |
           HASH=$(sha256sum "dist/$PACKAGE" | cut -d' ' -f1)
+          CCX_HASH=$(sha256sum "dist/Motion_Sozai_Tool_v${VERSION}.ccx" | cut -d' ' -f1)
           URL="https://github.com/${GITHUB_REPOSITORY}/releases"
 
           jq -n \
             --arg version "$VERSION" \
             --arg url "$URL" \
             --arg package "$URL/download/$TAG/$PACKAGE" \
+            --arg ccx "$URL/download/$TAG/Motion_Sozai_Tool_v${VERSION}.ccx" \
+            --arg ccxSha256 "$CCX_HASH" \
             --arg sha256 "$HASH" \
             '{
               schema: 1,
@@ -74,7 +83,9 @@ jobs:
               notes: "Motion Sozai Tool update",
               url: $url,
               package: $package,
-              sha256: $sha256
+              sha256: $sha256,
+              ccx: $ccx,
+              ccxSha256: $ccxSha256
             }' > update.json
 
           git config user.name "github-actions[bot]"
