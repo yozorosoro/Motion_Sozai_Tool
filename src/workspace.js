@@ -24,4 +24,14 @@ function reorderFolders(categories,path,delta){
  visit(roots);if(!changed)return null;const result=[];function flatten(nodes){for(const n of nodes){result.push(n.path);flatten(n.children);}}flatten(roots);return result;
 }
 function reorderByDrop(categories,source,target,after){if(source===target)return null;const roots=tree(categories);let result=null;function visit(nodes){const a=nodes.findIndex(n=>n.path===source),b=nodes.findIndex(n=>n.path===target);if(a>=0&&b>=0){const [item]=nodes.splice(a,1);nodes.splice(nodes.findIndex(n=>n.path===target)+(after?1:0),0,item);result=[];return true;}return nodes.some(n=>visit(n.children));}if(!visit(roots))return null;function flatten(nodes){for(const n of nodes){result.push(n.path);flatten(n.children);}}flatten(roots);return result;}
-module.exports={reorderByDrop,reorderFolders,setup,progress,menu,closeMenu,tree,inFolder,dropTarget};
+function beginFolderPointer(event,source,container,categories,commit){
+ const path=source.getAttribute('data-folder-path'),startX=event.clientX,startY=event.clientY;let active=false,target=null,next=null;
+ const rows=()=>Array.from(container.querySelectorAll('[data-folder-path]'));
+ function clear(){for(const row of rows()){row.classList.remove('drop-before');row.classList.remove('drop-after');}}
+ function move(e){if(!active&&Math.abs(e.clientY-startY)+Math.abs(e.clientX-startX)<5)return;active=true;clear();next=null;target=null;for(const row of rows()){const r=row.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)continue;const after=e.clientY>=r.top+r.height/2;const order=reorderByDrop(categories,path,row.getAttribute('data-folder-path'),after);if(order){target=row;next=order;row.classList.add(after?'drop-after':'drop-before');}break;}if(e.preventDefault)e.preventDefault();}
+ function clean(){document.removeEventListener('mousemove',move);document.removeEventListener('mouseup',up);document.removeEventListener('keydown',key);clear();}
+ function up(e){if(active)move(e);const order=next;clean();if(active){if(e.preventDefault)e.preventDefault();if(order)commit(order);}}
+ function key(e){if(e.key==='Escape')clean();}
+ document.addEventListener('mousemove',move);document.addEventListener('mouseup',up);document.addEventListener('keydown',key);
+}
+module.exports={beginFolderPointer,reorderByDrop,reorderFolders,setup,progress,menu,closeMenu,tree,inFolder,dropTarget};
