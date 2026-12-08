@@ -1,7 +1,7 @@
 name: Folder Reorder Test
 on:
   push:
-    branches: [folder-drag-v078, folder-pointer-v079]
+    branches: [folder-drag-v078, folder-pointer-v079, mixed-fps-v080]
   pull_request:
     branches: [main]
 permissions:
@@ -15,6 +15,7 @@ jobs:
         with:
           node-version: '22'
       - run: |
+          node --check src/direct.js
           node --check src/main.js
           node --check src/workspace.js
           node --check src/updater.js
@@ -27,4 +28,10 @@ jobs:
           assert.equal(r(c,'A / X','B / Y',true),null);
           assert.equal(r(c,'A','A',false),null);
           assert.deepEqual(r(['A / X','A / Y'],'A / Y','A / X',false),['A','A / Y','A / X']);
+          const M=require('module'),load=M._load;M._load=function(n,...a){return n==='premierepro'?{}:load.call(this,n,...a);};
+          const d=require('./src/direct.js');
+          assert.deepEqual(d.timingWindow(100,300,10,true),{start:90,end:310});
+          assert.equal(d.matchesTiming(109,100,10,true),true);
+          assert.equal(d.matchesTiming(110,100,10,true),false);
+          assert.equal(d.matchesTiming(101,100,10,false),false);
           NODE
