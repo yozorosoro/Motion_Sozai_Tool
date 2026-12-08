@@ -34,11 +34,13 @@ internal static class Program {
     string version=Read(feed,"version"), hash=Read(feed,"sha256");
     if(feed.GetProperty("schema").GetInt32()!=1 || !Regex.IsMatch(version,@"^\d{1,6}\.\d{1,6}\.\d{1,6}$") || !Regex.IsMatch(hash,@"\A[a-fA-F0-9]{64}\z")) throw new IOException("不正な更新情報");
     if(Version.Parse(version)<=Version.Parse(Read(installed,"version"))) {status.Text="最新版です";return;}
-    string url=Repo+"v"+version+"/Motion_Sozai_Tool_v"+version+".zip";
-    if(Read(feed,"package")!=url) throw new IOException("不正な配布URL");
+    bool ccx=File.Exists(Path.Combine(root,"distribution.txt")) && File.ReadAllText(Path.Combine(root,"distribution.txt")).Trim()=="ccx";
+    string url=Repo+"v"+version+"/Motion_Sozai_Tool_v"+version+(ccx?".ccx":".zip");
+    if(ccx){hash=Read(feed,"ccxSha256");if(Read(feed,"ccx")!=url||!Regex.IsMatch(hash,@"\A[a-fA-F0-9]{64}\z"))throw new IOException("不正なCCX更新情報");}
+    if(!ccx && Read(feed,"package")!=url) throw new IOException("不正な配布URL");
     if(MessageBox.Show("v"+version+" に更新しますか？","更新",MessageBoxButtons.YesNo)!=DialogResult.Yes)return;
     work=Path.Combine(Path.GetTempPath(),"MotionSozai-"+Guid.NewGuid()); Directory.CreateDirectory(work);
-    string zip=Path.Combine(work,"update.zip"), stage=Path.Combine(work,"stage"); Directory.CreateDirectory(stage);
+    string zip=Path.Combine(work,ccx?"update.ccx":"update.zip"), stage=Path.Combine(work,"stage"); Directory.CreateDirectory(stage);
     status.Text="ダウンロード中...";
     using(var response=await http.GetAsync(url,HttpCompletionOption.ResponseHeadersRead)) {
      response.EnsureSuccessStatusCode(); long total=response.Content.Headers.ContentLength??0, done=0;
@@ -47,6 +49,12 @@ internal static class Program {
      while((n=await input.ReadAsync(buffer))>0) {done+=n;if(done>250L*1024*1024)throw new IOException("配布ファイルが大きすぎます");await output.WriteAsync(buffer.AsMemory(0,n));if(total>0)progress.Value=(int)Math.Min(100,done*100/total);}
     }
     using(var stream=File.OpenRead(zip)) if(!Convert.ToHexString(await SHA256.HashDataAsync(stream)).Equals(hash,StringComparison.OrdinalIgnoreCase))throw new IOException("SHA-256 不一致");
+    if(ccx){
+     using(var archive=ZipFile.OpenRead(zip)) {var entry=archive.GetEntry("manifest.json")??throw new IOException("CCX manifest missing");using var stream=entry.Open();using var doc=JsonDocument.Parse(stream);if(Read(doc.RootElement,"id")!=Id||Read(doc.RootElement,"version")!=version)throw new IOException("CCX manifest invalid");if(archive.GetEntry("MotionSozaiUpdater.exe")==null)throw new IOException("CCX updater missing");}
+     if(MessageBox.Show("Premiere Proを終了してから、Creative Cloudで更新してください。","CCX更新",MessageBoxButtons.OKCancel)!=DialogResult.OK)return;
+     if(PremiereRunning())throw new IOException("Premiere Proが起動中です");
+     Process.Start(new ProcessStartInfo(zip){UseShellExecute=true});work=null;status.Text="Creative Cloudのインストール画面で更新を完了してください。";return;
+    }
     status.Text="更新ファイルを検証中";
     var names=new HashSet<string>(StringComparer.OrdinalIgnoreCase); long expanded=0;
     using(var archive=ZipFile.OpenRead(zip)) foreach(var entry in archive.Entries) {
