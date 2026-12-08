@@ -1,0 +1,23 @@
+name: Windows Updater Test
+on:
+  push:
+    branches:
+      - updater-exe-v077
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Build updater
+        run: dotnet publish updater/MotionSozaiUpdater.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o updater-out
+      - name: Upload test executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: MotionSozaiUpdater-test
+          path: updater-out/MotionSozaiUpdater.exe
+          if-no-files-found: error
