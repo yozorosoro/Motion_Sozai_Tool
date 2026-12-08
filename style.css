@@ -192,3 +192,30 @@ sp-button{white-space:nowrap;flex-shrink:0;}
 #cards.small .asset-row{height:127px;min-height:127px;max-height:127px;}
 #cards.small .card{height:119px;min-height:119px;max-height:119px;}
 #cards.small .thumb{height:75px;min-height:75px;max-height:75px;}
+
+/* v0.9.2 restrained neutral palette; native HTML buttons avoid Spectrum blue defaults. */
+.ui-button{box-sizing:border-box;display:flex;align-items:center;justify-content:center;flex-shrink:0;min-width:0;height:28px;padding:0 8px;margin:0 3px 0 0;border:1px solid #555;background:#36383b;color:#f1f1f1;border-radius:4px;font-size:11px;font-weight:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;}
+.ui-button:hover{background:#494d52;border-color:#777;color:#fff;}
+.ui-button:active,.ui-button.active{background:#444d58;border-color:#8193aa;color:#fff;}
+.ui-button:disabled{opacity:.48;}
+#globalmenu,#fav,#size,#autoplay{background:#303236;border-color:#555;color:#e7e7e7;}
+#fav.active{color:#ffcf78;border-color:#9b7944;}
+#globalmenu{flex:0 0 30px;font-size:17px;}
+#sidebar .folderbar .ui-button{width:100%;margin:0;}
+.sidebar-actions .ui-button{width:100%;font-size:10px;margin:0;height:27px;}
+#newfolder{background:#404b45;border-color:#6c8574;color:#e5f4e9;}
+#save,#saveselection{background:#373d43;border-color:#596675;color:#e9f0f8;}
+#import{background:#343638;color:#eee;}
+#filters .folderrow{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;width:100%;height:27px;min-height:27px;max-height:27px;padding:0 6px;margin:1px 0;overflow:hidden;background:transparent;border:1px solid transparent;color:#e4e4e4;text-align:left;border-radius:3px;}
+#filters .folderrow:hover{background:#36383c;}
+#filters .folderrow.active{background:#404b59;border-color:#677e9c;color:#fff;}
+.folder-arrow{flex:0 0 10px;width:10px;text-align:center;color:#bfc3c9;font-size:10px;}
+.folder-mark{flex:0 0 11px;width:11px;height:9px;margin:0 5px 0 1px;border-radius:2px;}
+.folder-label{display:block;flex:1;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#f0f0f0;font-size:11px;line-height:16px;}
+#filters .drop-asset{background:#365e70;border-color:#55b8ff;}
+.preview-controls .ui-button{width:25px;min-width:25px;max-width:25px;height:25px;padding:0;margin:0;font-size:15px;pointer-events:auto;background:#282b30;color:#fff;border-color:#858b91;}
+.preview-controls .preview-add{background:#27659c;border-color:#6b9bc4;}
+#commit,#foldercommit,#renamecommit,#libwrite,#updateopen{background:#365b79;border-color:#7195b5;color:#fff;}
+#deletecommit,#purgecommit,#emptytrash{background:#563b3c;border-color:#96686b;color:#ffe3e3;}
+.color-palette .color-choice{height:29px;width:29px;min-width:29px;padding:0;margin:2px;font-size:17px;background:#242628;}
+.field-label{margin:9px 0 5px;color:#d5d5d5;font-size:11px;}
