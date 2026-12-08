@@ -23,4 +23,5 @@ function reorderFolders(categories,path,delta){
  function visit(nodes){const i=nodes.findIndex(n=>n.path===path);if(i>=0){const j=i+delta;if(j>=0&&j<nodes.length){const tmp=nodes[i];nodes[i]=nodes[j];nodes[j]=tmp;changed=true;}return;}for(const n of nodes)visit(n.children);}
  visit(roots);if(!changed)return null;const result=[];function flatten(nodes){for(const n of nodes){result.push(n.path);flatten(n.children);}}flatten(roots);return result;
 }
-module.exports={reorderFolders,setup,progress,menu,closeMenu,tree,inFolder,dropTarget};
+function reorderByDrop(categories,source,target,after){if(source===target)return null;const roots=tree(categories);let result=null;function visit(nodes){const a=nodes.findIndex(n=>n.path===source),b=nodes.findIndex(n=>n.path===target);if(a>=0&&b>=0){const [item]=nodes.splice(a,1);nodes.splice(nodes.findIndex(n=>n.path===target)+(after?1:0),0,item);result=[];return true;}return nodes.some(n=>visit(n.children));}if(!visit(roots))return null;function flatten(nodes){for(const n of nodes){result.push(n.path);flatten(n.children);}}flatten(roots);return result;}
+module.exports={reorderByDrop,reorderFolders,setup,progress,menu,closeMenu,tree,inFolder,dropTarget};
