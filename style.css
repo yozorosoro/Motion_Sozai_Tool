@@ -261,3 +261,6 @@ sp-button{white-space:nowrap;flex-shrink:0;}
 .pointer-ghost{position:fixed;z-index:10000;width:118px;opacity:.58;pointer-events:none;background:#30343b;border:1px solid #c1cfe0;border-radius:4px;padding:4px;}
 .pointer-ghost img{width:108px;height:66px;object-fit:contain;pointer-events:none;}
 .pointer-ghost-label{color:#fff;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;}
+
+/* Keep the FPS badge off the artwork even while previewing. */
+.thumb .preview-tag{top:auto;bottom:3px;right:3px;font-size:8px;padding:1px 3px;opacity:.65;}
