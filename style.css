@@ -161,3 +161,20 @@ body .modal-panel:not(.hidden){position:fixed;top:8%;left:6%;right:6%;bottom:aut
 .preview-controls.hidden{display:none !important;}
 .preview-controls{pointer-events:none;}
 .preview-controls sp-button{pointer-events:auto;}
+
+/* Avoid wrapped labels and squeezed cards in narrow docked panels. */
+sp-button{white-space:nowrap;flex-shrink:0;}
+#sidebar{min-width:112px;}
+#sidebar .folderbar{flex-wrap:nowrap;}
+#sidebar .folderbar .section-label{display:none;}
+#sidebar .folderbar sp-button{width:100%;margin:0;min-width:0;}
+.sidebar-actions sp-button,#filters .folderrow{min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#filters .folderrow{flex-shrink:0;}
+#cards .card{flex:1 1 150px;min-width:0;max-width:calc(50% - 8px);}
+#cards.large .card{flex-basis:100%;max-width:100%;}
+#cards.small .card{flex-basis:110px;max-width:calc(33.33% - 8px);}
+#assetpane .subbar #count{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+#assetpane .subbar sp-button{font-size:10px;}
+.preview-controls sp-button{min-width:25px;max-width:25px;}
+@media (max-width:520px){#cards .card,#cards.small .card{flex-basis:100%;max-width:100%;}#assetpane .subbar #count{flex-basis:100%;}#assetpane .subbar{gap:2px;}#assetpane .subbar sp-button{margin-right:2px;} }
+@media (max-width:360px){body{padding:3px;}#sidebar{padding:2px;}#assetpane{padding:0 2px;}#cards .card{margin:2px;} .sidebar-actions sp-button{font-size:9px;} #assetpane .subbar sp-button{font-size:9px;} }
