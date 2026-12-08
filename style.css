@@ -157,3 +157,7 @@ body .modal-panel:not(.hidden){position:fixed;top:8%;left:6%;right:6%;bottom:aut
 .color-choice{min-width:29px;margin:2px;border:1px solid #777;border-radius:4px;}
 #log{height:45vh;max-height:45vh;margin:0;background:#1b1b1b;}
 #contextmenu{max-height:85%;overflow-y:auto;z-index:2100;}
+
+.preview-controls.hidden{display:none !important;}
+.preview-controls{pointer-events:none;}
+.preview-controls sp-button{pointer-events:auto;}
