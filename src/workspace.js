@@ -1,8 +1,8 @@
 // Workspace widgets, independent of Premiere APIs.
-function setup($){
+function setup($,onResize){
  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu($);});document.addEventListener('mousedown',e=>{let t=e.target;while(t){if(t===$('contextmenu'))return;t=t.parentNode;}closeMenu($);});
  const side=$('sidebar'),split=$('splitter');let dragging=false,start=0,initial=180;
- function width(v){v=Math.max(112,Math.min(340,Math.round(v),Math.max(112,Math.floor($('workspace').getBoundingClientRect().width*.46))));side.style.width=v+'px';side.style.flexBasis=v+'px';$('splitwidth').value=v;return v;}
+ function width(v){v=Math.max(112,Math.min(340,Math.round(v),Math.max(112,Math.floor($('workspace').getBoundingClientRect().width*.46))));side.style.width=v+'px';side.style.flexBasis=v+'px';$('splitwidth').value=v;if(onResize)onResize();return v;}
  try{width(Number(localStorage.getItem('ms-sidebar-width'))||180);}catch(e){width(180);}
  function resize(){width(Number($('splitwidth').value)||180);}try{window.addEventListener('resize',resize);}catch(e){}
  function store(v){try{localStorage.setItem('ms-sidebar-width',String(v));}catch(e){}}
@@ -38,4 +38,5 @@ function beginFolderPointer(event,source,container,categories,commit){
 function removeFolder(categories,path){return categories.filter(f=>!inFolder(f,path));}
 function folderAt(rows,x,y){for(const row of rows){const r=row.getBoundingClientRect();if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom)return row;}return null;}
 function beginAssetPointer(event,card,container,keys,commit,onStart){const x=event.clientX,y=event.clientY;let active=false,target=null;const rows=()=>Array.from(container.querySelectorAll('[data-folder-path]'));function clear(){for(const r of rows())r.classList.remove('drop-asset');}function move(e){if(!active&&Math.abs(e.clientX-x)+Math.abs(e.clientY-y)<5)return;if(!active){active=true;if(onStart)onStart();card.classList.add('asset-dragging');}clear();target=folderAt(rows(),e.clientX,e.clientY);if(target)target.classList.add('drop-asset');e.preventDefault();}function clean(){document.removeEventListener('mousemove',move);document.removeEventListener('mouseup',up);document.removeEventListener('keydown',key);clear();card.classList.remove('asset-dragging');}function up(e){if(active)move(e);const path=target&&target.getAttribute('data-folder-path');clean();if(active){e.preventDefault();if(path)commit(keys,path);}}function key(e){if(e.key==='Escape')clean();}document.addEventListener('mousemove',move);document.addEventListener('mouseup',up);document.addEventListener('keydown',key);}
-module.exports={removeFolder,folderAt,beginAssetPointer,beginFolderPointer,reorderByDrop,reorderFolders,setup,progress,menu,closeMenu,tree,inFolder,dropTarget};
+function cardColumns(width,size){return size===1?1:Math.max(1,Math.min(size===2?3:2,Math.floor(width/(size===2?118:158))));}
+module.exports={cardColumns,removeFolder,folderAt,beginAssetPointer,beginFolderPointer,reorderByDrop,reorderFolders,setup,progress,menu,closeMenu,tree,inFolder,dropTarget};
