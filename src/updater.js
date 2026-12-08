@@ -1,5 +1,5 @@
 // Public update channel; never executes downloaded code in the running panel.
-const CURRENT='0.8.2';
+const CURRENT='0.8.3';
 const REPO='https://github.com/yozorosoro/Motion_Sozai_Tool';
 const FEED='https://raw.githubusercontent.com/yozorosoro/Motion_Sozai_Tool/main/update.json';
 function parts(v){if(typeof v!=='string'||!/^\d{1,6}\.\d{1,6}\.\d{1,6}$/.test(v))throw Error('不正なバージョン');return v.split('.').map(Number);}
