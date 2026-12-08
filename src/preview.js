@@ -9,8 +9,7 @@ async function capture(sequence,folder,log,fps=30,tempRoot,progress=()=>{}){
  if(!Number.isFinite(duration)||duration<=0)return [];
  const size=await sequence.getFrameSize();
  const w=Number(size.width)||1920,h=Number(size.height)||1080;
- const scale=320/Math.max(w,h);
- const width=Math.max(2,Math.round(w*scale/2)*2),height=Math.max(2,Math.round(h*scale/2)*2);
+ const width=w,height=h; // Render at native sequence size to avoid graphics coordinate rescaling.
  const work=tempRoot?await tempRoot.createFolder('preview_'+Date.now()+'_'+Math.random().toString(36).slice(2,8)):await folder.createFolder('preview_render');
  const clean=cleanPath(work.nativePath).replace(/\/$/,'');
  const path=/^[a-z]:\//i.test(clean)?clean.replace(/\//g,'\\'):clean;
@@ -22,7 +21,7 @@ async function capture(sequence,folder,log,fps=30,tempRoot,progress=()=>{}){
   const name='preview_'+String(i).padStart(3,'0')+'.png';
   try{
    const time=await p.TickTime.createWithSeconds(Math.min(duration-0.0001,i/fps));
-   const modes=[{path,w:width,h:height},{path,w,h},{path:clean+'/',w:width,h:height}];
+   const modes=[{path,w:width,h:height},{path:clean+'/',w:width,h:height}];
    const attempts=mode?[mode,...modes.filter(m=>m!==mode)]:modes;
    let entry;
    for(const m of attempts){
@@ -38,7 +37,9 @@ async function capture(sequence,folder,log,fps=30,tempRoot,progress=()=>{}){
     }catch(e){log('書き出し再試行: '+e);}
    }
    if(!entry)throw Error('書き出しフレームが見つかりません');
-   const bytes=await entry.read({format:binary});
+   const original=await entry.read({format:binary});
+   const bytes=require('./png-preview.js').resize(original,320);
+   await entry.delete();
    if(bytes.byteLength>2*1024*1024)throw Error('フレーム容量超過');
    await (await folder.createFile(name)).write(bytes,{format:binary});
    files.push({name,original:'',bytes});progress('プレビュー生成',i+1,count);

@@ -1,7 +1,7 @@
 name: Folder Reorder Test
 on:
   push:
-    branches: [folder-drag-v078, folder-pointer-v079, mixed-fps-v080, selection-save-v081, preview-fast-v082, folder-export-v083, trash-v085, folder-fix-v086, reuse-v087, selection-fix-v088, selection-offset-v089, ui-v090, layout-fix-v091, theme-v092, ui-fix-v093, tree-ghost-v094, update-fix-v095, graphics-v096]
+    branches: [folder-drag-v078, folder-pointer-v079, mixed-fps-v080, selection-save-v081, preview-fast-v082, folder-export-v083, trash-v085, folder-fix-v086, reuse-v087, selection-fix-v088, selection-offset-v089, ui-v090, layout-fix-v091, theme-v092, ui-fix-v093, tree-ghost-v094, update-fix-v095, graphics-v096, preview-geometry-v098]
   pull_request:
     branches: [main]
 permissions:
@@ -72,4 +72,5 @@ jobs:
           assert.deepEqual(w.folderTheme('#ffffff'),{bg:'#ffffff',fg:'#000000'});assert.equal(w.folderTheme('#000000').fg,'#ffffff');assert.equal(w.folderTheme('#e6bb66').fg,'#000000');assert.equal(w.folderTheme('invalid').bg,'#55585d');for(const col of ['#a9a9a9','#e6bb66','#e47777','#ef9d55','#91c76e','#61bfc8','#679ee8','#b79ae7','#e69dc4','#55585d']){const l=col.slice(1).match(/../g).map(x=>parseInt(x,16)/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4).reduce((n,x,i)=>n+x*[.2126,.7152,.0722][i],0);const ratio=w.folderTheme(col).fg==='#000000'?(l+.05)/.05:1.05/(l+.05);assert(ratio>=4.5);}
           assert.deepEqual(w.childFolders(['A','A / B','A / B / C','D'],'A').map(x=>x.path),['A / B']);assert.deepEqual(w.childFolders(['A','A / B','D'],'').map(x=>x.path),['A','D']);assert.equal(w.childFolders(['A'],'missing').length,0);assert(main.includes('folder-glyph-tab'));assert(main.includes('folder-toggle'));assert(main.includes('folder-card-thumb'));
           const mo=require('./src/motion.js');assert(mo.motion('AE.ADBE Motion'));assert(!mo.motion('Lumetri'));assert.deepEqual(mo.scalar({x:0.5,y:0.2}),[0.5,0.2]);assert(mo.equal([1,2],[1,2]));assert(!mo.equal([1,2],[1,3]));
+          const png=require('./src/png-preview.js'),z=require('./src/pako.js');assert.deepEqual(png.dimensions(1920,1080,320),[320,180]);assert.deepEqual(png.dimensions(1080,1920,320),[180,320]);const hdr=new Uint8Array(13);const view=new DataView(hdr.buffer);view.setUint32(0,4);view.setUint32(4,2);hdr[8]=8;hdr[9]=2;const pixels=new Uint8Array([0,255,0,0,0,255,0,0,0,255,255,255,255,0,255,0,0,0,255,0,0,0,255,255,255,255]);const source=png.join([Uint8Array.from([137,80,78,71,13,10,26,10]),png.chunk('IHDR',hdr),png.chunk('IDAT',z.deflate(pixels)),png.chunk('IEND',new Uint8Array(0))]);const resized=new DataView(png.resize(source,2));assert.equal(resized.getUint32(16),2);assert.equal(resized.getUint32(20),1);
           NODE
