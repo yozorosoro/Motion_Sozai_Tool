@@ -126,3 +126,34 @@ small,.section-label {letter-spacing:0;}
 .card.asset-dragging {opacity:.55;}
 #filters .drop-asset {background:#365e70;border:1px solid #55b8ff;}
 #deletepanel:not(.hidden) {position:fixed;top:30%;left:8%;right:8%;z-index:2000;}
+
+/* v0.9.0 compact project-style workspace */
+html,body{height:100%;overflow:hidden;}
+body{display:flex;flex-direction:column;padding:6px;}
+header{flex:0 0 auto;gap:4px;margin:0 0 5px;padding:0 0 5px;}
+header #search{min-width:0;width:auto;}
+#globalmenu{flex:0 0 30px;font-size:19px;}
+#workspace{flex:1;height:auto;min-height:0;overflow:hidden;}
+#sidebar{display:flex;flex-direction:column;overflow:hidden;min-height:0;}
+#sidebar .folderbar{flex:0 0 auto;}
+.sidebar-actions{display:flex;flex-direction:column;flex:0 0 auto;gap:3px;margin-bottom:7px;}
+.sidebar-actions sp-button{width:100%;font-size:10px;}
+#filters{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;}
+#splitwidth{flex:0 0 auto;margin-top:3px;}
+#assetpane{display:flex;flex-direction:column;overflow:hidden;min-height:0;}
+#assetpane .subbar{flex:0 0 auto;flex-wrap:wrap;margin-bottom:3px;}
+#cards{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;}
+footer{flex:0 0 auto;margin:4px 0 0;padding:4px 0 0;min-height:16px;}
+#status{font-size:10px;max-height:30px;overflow:hidden;}
+.preview-controls{position:absolute;top:3px;left:3px;right:3px;display:flex;justify-content:space-between;z-index:5;}
+.preview-controls sp-button{min-width:25px;width:25px;height:25px;background:#242424;border-radius:4px;color:#eee;font-size:15px;margin:0;}
+.preview-controls .preview-add{background:#176dc1;}
+#modalshade{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.62);z-index:1800;}
+body .modal-panel:not(.hidden){position:fixed;top:8%;left:6%;right:6%;bottom:auto;max-height:84%;overflow-y:auto;overflow-x:hidden;z-index:2000;margin:0;padding:12px;background:#2c2c2c;border:1px solid #666;border-radius:6px;box-shadow:0 8px 24px #101010;}
+.modal-heading{font-weight:bold;font-size:15px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid #505050;}
+.modal-panel .toolbar{flex-wrap:wrap;margin:8px 0 0;}
+#folderparent{margin-bottom:8px;color:#bbb;}
+.color-palette{display:flex;flex-wrap:wrap;margin:10px 0;}
+.color-choice{min-width:29px;margin:2px;border:1px solid #777;border-radius:4px;}
+#log{height:45vh;max-height:45vh;margin:0;background:#1b1b1b;}
+#contextmenu{max-height:85%;overflow-y:auto;z-index:2100;}
